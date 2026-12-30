@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Field Notes — Liquid Glass Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- EXIF-js for reading photo Date/Time & GPS metadata -->
+    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+    <!-- Google Fonts: Inter (fallback for non-Apple devices) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+         * THEME VARIABLES (Dark Default & Light Mode)
+         * ========================================================= */
+        :root {
+            --bg-base: #f2f2f7;
+            --bg-radial: radial-gradient(circle at 50% 0%, #ffffff 0%, #e9ebf2 70%);
+            --ink-primary: #111114;
+            --ink-secondary: rgba(17, 17, 20, 0.62);
+            --ink-muted: rgba(17, 17, 20, 0.45);
+            --glass-bg: rgba(255, 255, 255, 0.58);
+            --glass-bg-strong: rgba(255, 255, 255, 0.78);
+            --glass-bg-hover: rgba(255, 255, 255, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --glass-outline: rgba(0, 0, 0, 0.08);
+            --glass-shadow-top: rgba(255, 255, 255, 0.95);
+            --glass-shadow-bottom: rgba(0, 0, 0, 0.05);
+            --glass-drop: rgba(15, 23, 42, 0.12);
+            --pill-active-bg: rgba(17, 17, 20, 0.9);
+            --pill-active-ink: #ffffff;
+            --badge-bg: rgba(255, 255, 255, 0.78);
+            --badge-ink: #111114;
+            --divider: rgba(0, 0, 0, 0.08);
+            --input-bg: rgba(255, 255, 255, 0.65);
+            --orb-opacity: 0.42;
+            --star-empty: rgba(17, 17, 20, 0.18);
+            --star-fill: #f59e0b;
+        }
+
+        html.dark {
+            --bg-base: #09090b;
+            --bg-radial: radial-gradient(circle at 50% 0%, #14141d 0%, #09090b 65%);
+            --ink-primary: #f5f5f7;
+            --ink-secondary: rgba(245, 245, 247, 0.65);
+            --ink-muted: rgba(245, 245, 247, 0.45);
+            --glass-bg: rgba(255, 255, 255, 0.065);
+            --glass-bg-strong: rgba(20, 20, 26, 0.68);
+            --glass-bg-hover: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-outline: rgba(255, 255, 255, 0.08);
+            --glass-shadow-top: rgba(255, 255, 255, 0.28);
+            --glass-shadow-bottom: rgba(255, 255, 255, 0.05);
+            --glass-drop: rgba(0, 0, 0, 0.45);
+            --pill-active-bg: rgba(255, 255, 255, 0.2);
+            --pill-active-ink: #ffffff;
+            --badge-bg: rgba(14, 14, 18, 0.56);
+            --badge-ink: #f5f5f7;
+            --divider: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.07);
+            --orb-opacity: 0.36;
+            --star-empty: rgba(255, 255, 255, 0.22);
+            --star-fill: #fbbf24;
+        }
+
+        /* Base Styling & Apple SF Pro Stack */
+        body {
+            background-color: var(--bg-base);
+            color: var(--ink-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        h1, h2, h3 {
+            letter-spacing: -0.03em;
+        }
+
+        /* =========================================================
+         * AMBIENT DRIFTING COLOR ORBS
+         * Provides rich refraction behind Liquid Glass in both modes
+         * ========================================================= */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background: var(--bg-radial);
+            transition: background 0.4s ease;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(110px);
+            opacity: var(--orb-opacity);
+            will-change: transform;
+            transition: opacity 0.4s ease;
+        }
+
+        .orb-1 {
+            width: 46vw; height: 46vw; max-width: 640px; max-height: 640px;
+            top: -14%; left: -10%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.78) 0%, rgba(79, 70, 229, 0) 70%);
+            animation: driftOne 22s ease-in-out infinite alternate;
+        }
+        .orb-2 {
+            width: 42vw; height: 42vw; max-width: 580px; max-height: 580px;
+            top: 20%; right: -10%;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.68) 0%, rgba(13, 148, 136, 0) 70%);
+            animation: driftTwo 26s ease-in-out infinite alternate;
+        }
+        .orb-3 {
+            width: 46vw; height: 46vw; max-width: 640px; max-height: 640px;
+            bottom: -14%; left: 16%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.52) 0%, rgba(217, 119, 6, 0) 70%);
+            animation: driftThree 28s ease-in-out infinite alternate;
+        }
+        .orb-4 {
+            width: 38vw; height: 38vw; max-width: 520px; max-height: 520px;
+            bottom: 20%; right: 18%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.36) 0%, rgba(219, 39, 119, 0) 70%);
+            animation: driftOne 30s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes driftOne {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(8%, 10%) scale(1.12); }
+        }
+        @keyframes driftTwo {
+            0% { transform: translate(0, 0) scale(1.05); }
+            100% { transform: translate(-10%, 14%) scale(0.95); }
+        }
+        @keyframes driftThree {
+            0% { transform: translate(0, 0) scale(0.96); }
+            100% { transform: translate(12%, -10%) scale(1.1); }
+        }
+
+        /* =========================================================
+         * LIQUID GLASS MATERIAL TOKENS
+         * ========================================================= */
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 0 var(--glass-shadow-top),
+                inset 0 -1px 0 0 var(--glass-shadow-bottom),
+                0 12px 32px var(--glass-drop);
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .liquid-glass-strong {
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(30px) saturate(190%);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 0 var(--glass-shadow-top),
+                inset 0 -1px 0 0 var(--glass-shadow-bottom),
+                0 24px 60px var(--glass-drop);
+        }
+
+        .glass-badge {
+            background: var(--badge-bg);
+            color: var(--badge-ink);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 0 var(--glass-shadow-top),
+                0 4px 14px rgba(0, 0, 0, 0.16);
+        }
+
+        /* Bento Card Hover */
+        .glass-card {
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.3s ease,
+                        border-color 0.3s ease,
+                        box-shadow 0.35s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            background: var(--glass-bg-hover);
+            box-shadow:
+                inset 0 1px 0 0 var(--glass-shadow-top),
+                0 22px 44px var(--glass-drop);
+        }
+        .glass-card:hover .card-img {
+            transform: scale(1.04);
+        }
+        .card-img {
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Bottom Dock / Floating Liquid Glass Bar */
+        .bottom-dock {
+            padding-bottom: max(0.9rem, env(safe-area-inset-bottom));
+        }
+        .dock-tab {
+            color: var(--ink-secondary);
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid transparent;
+        }
+        .dock-tab:hover:not(.active) {
+            color: var(--ink-primary);
+            background: rgba(127, 127, 138, 0.12);
+        }
+        .dock-tab.active {
+            background: var(--pill-active-bg);
+            color: var(--pill-active-ink);
+            border-color: var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+                0 4px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Custom Range Slider Styling */
+        input[type="range"].star-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: var(--divider);
+            outline: none;
+        }
+        input[type="range"].star-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: var(--star-fill);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].star-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"].star-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: var(--star-fill);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+
+        /* Modal Transitions */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: scale(0.96) translateY(12px);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.active .modal-panel {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Hide scrollbars on horizontal lists */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30">
+
+    <!-- Ambient Drifting Color Orbs -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <!-- Minimal Top Header (Category tabs live in the bottom Liquid Glass dock) -->
+    <header class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-2">
+        <div class="flex items-end justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Field Notes</h1>
+                <p class="text-sm mt-1" style="color: var(--ink-secondary);">
+                    Photos, places, food &amp; events · Private archive
+                </p>
+            </div>
+            <div class="text-xs font-mono shrink-0 pb-1" style="color: var(--ink-muted);">
+                <span id="entry-count">10 entries</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Bento Grid (Extra bottom padding so floating dock never covers content) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-32">
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <!-- Cards rendered by JS -->
+        </div>
+
+        <div id="empty-state" class="hidden py-24 text-center">
+            <p class="text-sm" style="color: var(--ink-secondary);">No entries in this category yet. Tap <strong>+ Add</strong> below to log one.</p>
+        </div>
+    </main>
+
+    <!-- Floating Bottom Liquid Glass Bar (Twitter / Instagram Style) -->
+    <div class="bottom-dock fixed bottom-0 inset-x-0 z-40 px-3 sm:px-6 flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto liquid-glass rounded-full px-2 py-1.5 flex items-center gap-1 max-w-full overflow-x-auto no-scrollbar" aria-label="Primary navigation">
+            <!-- Category Tabs -->
+            <button data-filter="all" class="dock-tab active px-3 sm:px-4 py-2 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap">
+                All
+            </button>
+            <button data-filter="Photos" class="dock-tab px-3 sm:px-4 py-2 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap">
+                Photos
+            </button>
+            <button data-filter="Places" class="dock-tab px-3 sm:px-4 py-2 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap">
+                Places
+            </button>
+            <button data-filter="Food" class="dock-tab px-3 sm:px-4 py-2 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap">
+                Food
+            </button>
+            <button data-filter="Events" class="dock-tab px-3 sm:px-4 py-2 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap">
+                Events
+            </button>
+
+            <!-- Subtle Divider -->
+            <div class="w-px h-5 mx-1 shrink-0" style="background: var(--divider);"></div>
+
+            <!-- + Add Entry Button -->
+            <button id="open-add-modal" class="dock-tab px-3 py-2 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 shrink-0" style="color: var(--ink-primary);" title="Add new photo or entry">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span>Add</span>
+            </button>
+
+            <!-- Dark / Light Mode Toggle -->
+            <button id="theme-toggle" class="dock-tab p-2 rounded-full cursor-pointer shrink-0" aria-label="Toggle light or dark mode" title="Toggle theme">
+                <!-- Sun icon (shown in Dark mode) -->
+                <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Moon icon (shown in Light mode) -->
+                <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                </svg>
+            </button>
+        </nav>
+    </div>
+
+    <!-- =========================================================
+     * LIGHTBOX MODAL (Non-overlapping Arrows BELOW content)
+     * ========================================================= -->
+    <div id="lightbox" class="modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Entry details">
+        <div class="modal-panel w-full max-w-5xl max-h-[92vh] liquid-glass-strong rounded-3xl overflow-hidden flex flex-col">
+            <!-- Top Content Area: Image + Details -->
+            <div class="flex flex-col lg:flex-row flex-1 overflow-y-auto min-h-0">
+                <!-- Image Column -->
+                <div class="lg:w-[62%] bg-black/40 flex items-center justify-center overflow-hidden max-h-[44vh] lg:max-h-[74vh] shrink-0">
+                    <img id="lb-img" src="" alt="" class="w-full h-full object-contain lg:object-cover max-h-[44vh] lg:max-h-[74vh]">
+                </div>
+
+                <!-- Metadata & Interactive Rating Column -->
+                <div class="lg:w-[38%] p-5 sm:p-7 flex flex-col justify-between overflow-y-auto" style="border-color: var(--divider);">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="lb-category" class="glass-badge px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wide"></span>
+                            <button id="lb-close" class="w-8 h-8 rounded-full glass-badge flex items-center justify-center cursor-pointer hover:scale-105 transition-transform" aria-label="Close lightbox">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <h3 id="lb-title" class="text-xl sm:text-2xl font-semibold leading-snug"></h3>
+
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs" style="color: var(--ink-secondary);">
+                            <span id="lb-location" class="inline-flex items-center gap-1"></span>
+                            <span>•</span>
+                            <span id="lb-date"></span>
+                        </div>
+
+                        <div class="h-px my-4" style="background: var(--divider);"></div>
+
+                        <p id="lb-notes" class="text-sm leading-relaxed" style="color: var(--ink-secondary);"></p>
+
+                        <!-- Interactive Rating Editor inside Lightbox (All Categories) -->
+                        <div class="mt-6 pt-4 border-t" style="border-color: var(--divider);">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium uppercase tracking-wider" style="color: var(--ink-muted);">Rating</span>
+                                <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer" style="color: var(--ink-secondary);">
+                                    <input type="checkbox" id="lb-rating-enabled" class="rounded accent-amber-500">
+                                    <span>Enable</span>
+                                </label>
+                            </div>
+                            <div id="lb-rating-controls" class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <div id="lb-stars-display" class="flex items-center gap-0.5"></div>
+                                    <span id="lb-rating-text" class="text-xs font-semibold font-mono"></span>
+                                </div>
+                                <input id="lb-rating-slider" type="range" min="0" max="5" step="0.25" value="4" class="star-slider">
+                            </div>
+                            <p id="lb-no-rating-msg" class="hidden text-xs italic" style="color: var(--ink-muted);">No rating set for this entry.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dedicated Non-Overlapping Bottom Navigation Strip -->
+            <div class="px-5 py-3.5 border-t flex items-center justify-between gap-4 shrink-0" style="border-color: var(--divider);">
+                <button id="lb-prev" class="liquid-glass px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer hover:scale-[1.02] transition-transform">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>Previous</span>
+                </button>
+
+                <div class="flex flex-col items-center">
+                    <span id="lb-counter" class="text-xs font-mono font-medium">1 / 10</span>
+                    <span class="text-[10px] hidden sm:inline" style="color: var(--ink-muted);">Arrow keys ← → · Esc to close</span>
+                </div>
+
+                <button id="lb-next" class="liquid-glass px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer hover:scale-[1.02] transition-transform">
+                    <span>Next</span>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+     * + ADD ENTRY MODAL (With EXIF Auto-Import & 0-5 Slider)
+     * ========================================================= -->
+    <div id="add-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Add new entry">
+        <div class="modal-panel w-full max-w-2xl max-h-[90vh] liquid-glass-strong rounded-3xl overflow-hidden flex flex-col">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b flex items-center justify-between shrink-0" style="border-color: var(--divider);">
+                <div>
+                    <h3 class="text-lg font-semibold">Add to Field Notes</h3>
+                    <p class="text-xs" style="color: var(--ink-muted);">Upload a photo to auto-import Date, Time &amp; GPS metadata.</p>
+                </div>
+                <button id="close-add-modal" class="w-8 h-8 rounded-full glass-badge flex items-center justify-center cursor-pointer" aria-label="Close modal">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="add-entry-form" class="p-6 overflow-y-auto space-y-5 flex-1">
+                <!-- Photo Drag & Drop / File Picker -->
+                <div>
+                    <label class="block text-xs font-medium mb-2" style="color: var(--ink-secondary);">Photo (Reads EXIF automatically)</label>
+                    <div id="drop-zone" class="relative rounded-2xl border-2 border-dashed p-5 text-center cursor-pointer transition-colors hover:border-indigo-400/60" style="border-color: var(--divider); background: var(--input-bg);">
+                        <input id="photo-input" type="file" accept="image/*" class="sr-only">
+                        <div id="upload-placeholder" class="space-y-1.5">
+                            <svg class="w-8 h-8 mx-auto opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                            </svg>
+                            <p class="text-xs font-medium">Drop a photo here or click to choose</p>
+                            <p class="text-[11px]" style="color: var(--ink-muted);">JPEG/HEIC with EXIF works best</p>
+                        </div>
+                        <img id="upload-preview" src="" alt="Preview" class="hidden max-h-48 mx-auto rounded-xl object-cover">
+                    </div>
+                    <p id="exif-status" class="text-[11px] mt-2 hidden" style="color: var(--ink-secondary);"></p>
+                </div>
+
+                <!-- Title & Category -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="entry-title" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">Title</label>
+                        <input id="entry-title" type="text" required placeholder="e.g. Coldplay Concert, Backyard Pizza" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border" style="background: var(--input-bg); border-color: var(--divider); color: var(--ink-primary);">
+                    </div>
+                    <div>
+                        <label for="entry-category" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">Category</label>
+                        <select id="entry-category" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border cursor-pointer" style="background: var(--input-bg); border-color: var(--divider); color: var(--ink-primary);">
+                            <option value="Photos">Photos</option>
+                            <option value="Places">Places</option>
+                            <option value="Food">Food</option>
+                            <option value="Events">Events</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Date/Time & Location -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="entry-date" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">Date &amp; Time</label>
+                        <input id="entry-date" type="text" placeholder="Auto-filled from EXIF or type here" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border" style="background: var(--input-bg); border-color: var(--divider); color: var(--ink-primary);">
+                    </div>
+                    <div>
+                        <label for="entry-location" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">Location</label>
+                        <input id="entry-location" type="text" placeholder="Auto-filled from GPS or type here" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border" style="background: var(--input-bg); border-color: var(--divider); color: var(--ink-primary);">
+                    </div>
+                </div>
+
+                <!-- Universal 0 to 5 Rating Slider (0.25 increments) -->
+                <div class="rounded-2xl p-4 border" style="background: var(--input-bg); border-color: var(--divider);">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-medium" style="color: var(--ink-secondary);">Star Rating (0 to 5 in 0.25 steps)</label>
+                        <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer" style="color: var(--ink-secondary);">
+                            <input type="checkbox" id="add-rating-enabled" checked class="rounded accent-amber-500">
+                            <span>Include rating</span>
+                        </label>
+                    </div>
+                    <div id="add-rating-controls" class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div id="add-stars-display" class="flex items-center gap-0.5"></div>
+                            <span id="add-rating-text" class="text-xs font-semibold font-mono">4.00 / 5 stars</span>
+                        </div>
+                        <input id="add-rating-slider" type="range" min="0" max="5" step="0.25" value="4" class="star-slider">
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div>
+                    <label for="entry-notes" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">Notes</label>
+                    <textarea id="entry-notes" rows="3" placeholder="What made this memorable?" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border resize-none" style="background: var(--input-bg); border-color: var(--divider); color: var(--ink-primary);"></textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button type="button" id="copy-json-btn" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-medium cursor-pointer">
+                        Copy JSON for GitHub
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition-colors cursor-pointer">
+                        Save to Gallery
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Message Box (replaces alert) -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[60] liquid-glass-strong px-4 py-2 rounded-full text-xs font-medium pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+    <script>
+        /* =========================================================
+         * DEFAULT SAMPLE ENTRIES (Photos, Places, Food, Events)
+         * ========================================================= */
+        const DEFAULT_ENTRIES = [
+            {
+                id: 1,
+                category: 'Photos',
+                title: 'Blue Hour Over Highway 1',
+                location: 'Big Sur, CA',
+                date: 'Oct 14, 2026 · 6:42 PM',
+                rating: 4.75,
+                featured: true,
+                image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=85',
+                notes: 'Pulled off at a gravel turnout twenty minutes past sunset. Fog stayed tucked low in the valley while cold blue light held over the ridge.'
+            },
+            {
+                id: 2,
+                category: 'Events',
+                title: 'Midnight Indie Concert',
+                location: 'White Oak Music Hall, Houston',
+                date: 'Nov 08, 2026 · 10:15 PM',
+                rating: 5.0,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1000&q=85',
+                notes: 'Packed lawn show under string lights. Encore lasted twenty minutes and the whole crowd sang every word back.'
+            },
+            {
+                id: 3,
+                category: 'Food',
+                title: 'Spicy Miso Ramen',
+                location: 'Shibuya, Tokyo',
+                date: 'Sep 28, 2026 · 8:20 PM',
+                rating: 4.75,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85',
+                notes: 'Eight-seat counter tucked down a narrow alley. Rich broth with chili oil heat, springy noodles, and a jammy egg.'
+            },
+            {
+                id: 4,
+                category: 'Events',
+                title: 'Christmas Lights & Patio Party',
+                location: 'League City, TX',
+                date: 'Dec 21, 2026 · 7:30 PM',
+                rating: 4.5,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1000&q=85',
+                notes: 'Ugly sweaters, spiced cider, and a backyard firepit that stayed warm until midnight.'
+            },
+            {
+                id: 5,
+                category: 'Places',
+                title: 'Coastal Trail Turnout',
+                location: 'Amalfi, Italy',
+                date: 'Aug 11, 2026 · 7:05 AM',
+                rating: 4.25,
+                featured: true,
+                image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1400&q=85',
+                notes: 'Empty stretch of asphalt early in the morning before the tour buses arrived. Worth every early alarm.'
+            },
+            {
+                id: 6,
+                category: 'Events',
+                title: 'Morning Half-Marathon Finish',
+                location: 'Austin, TX',
+                date: 'Oct 25, 2026 · 9:12 AM',
+                rating: 4.0,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1000&q=85',
+                notes: 'Brutal hill at mile 10, chilly drizzle at the start line, and the best breakfast taco of the year right after crossing.'
+            },
+            {
+                id: 7,
+                category: 'Food',
+                title: 'Cast-Iron Sourdough Margherita',
+                location: 'Home Kitchen',
+                date: 'Nov 02, 2026 · 6:50 PM',
+                rating: 4.5,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=85',
+                notes: 'Third attempt with a 72-hour cold ferment. Finally nailed the blistered crust using a screaming hot skillet.'
+            },
+            {
+                id: 8,
+                category: 'Places',
+                title: 'Morning Pour-Over at Kissa',
+                location: 'Kyoto, Japan',
+                date: 'Sep 24, 2026 · 9:40 AM',
+                rating: 4.75,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85',
+                notes: 'Dark timber walls, vinyl jazz playing softly, and sunlit dust floating above the wooden counter.'
+            },
+            {
+                id: 9,
+                category: 'Photos',
+                title: 'Rainy Window & Espresso',
+                location: 'Seattle, WA',
+                date: 'Nov 19, 2026 · 3:18 PM',
+                rating: null,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=85',
+                notes: 'Cold drizzle outside, warm cup inside. Shot right by the front window waiting out the afternoon storm.'
+            },
+            {
+                id: 10,
+                category: 'Food',
+                title: 'Sunday Morning Shakshuka',
+                location: 'Austin, TX',
+                date: 'Dec 06, 2026 · 10:05 AM',
+                rating: 4.25,
+                featured: false,
+                image: 'https://images.unsplash.com/photo-1590412200988-a436970781fa?auto=format&fit=crop&w=1000&q=85',
+                notes: 'Smoked paprika, roasted red peppers, crumbled feta, and plenty of crusty bread for dipping.'
+            }
+        ];
+
+        const STORAGE_KEY = 'field_notes_glass_entries_v1';
+        const THEME_KEY = 'field_notes_glass_theme';
+
+        // Load saved user entries from localStorage (merged on top of defaults)
+        function loadEntries() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return [...DEFAULT_ENTRIES];
+        }
+
+        function saveEntries() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (e) {
+                showToast('Storage full—image still shown in this session.');
+            }
+        }
+
+        let entries = loadEntries();
+        let activeFilter = 'all';
+        let currentFiltered = [];
+        let currentLightboxIndex = 0;
+        let uploadedImageDataUrl = '';
+
+        /* =========================================================
+         * THEME TOGGLE (Dark Default / Light Mode)
+         * ========================================================= */
+        const htmlEl = document.documentElement;
+        const themeToggle = document.getElementById('theme-toggle');
+        const iconSun = document.getElementById('icon-sun');
+        const iconMoon = document.getElementById('icon-moon');
+
+        function applyTheme(mode) {
+            if (mode === 'light') {
+                htmlEl.classList.remove('dark');
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+            } else {
+                htmlEl.classList.add('dark');
+                iconSun.classList.remove('hidden');
+                iconMoon.classList.add('hidden');
+            }
+            localStorage.setItem(THEME_KEY, mode);
+        }
+
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+        themeToggle.addEventListener('click', () => {
+            applyTheme(htmlEl.classList.contains('dark') ? 'light' : 'dark');
+        });
+
+        /* =========================================================
+         * PARTIAL-FILL STAR RENDERER (Supports exact 0.25 steps)
+         * ========================================================= */
+        function renderStarsHTML(rating, sizePx = 15) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const fill = Math.max(0, Math.min(1, rating - (i - 1)));
+                const pct = Math.round(fill * 100);
+                const gradId = `star-${i}-${Math.random().toString(36).slice(2, 8)}`;
+                html += `
+                    <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" class="shrink-0">
+                        <defs>
+                            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="${pct}%" stop-color="var(--star-fill)" />
+                                <stop offset="${pct}%" stop-color="var(--star-empty)" />
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#${gradId})" d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14 6.16 20.2l1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"/>
+                    </svg>
+                `;
+            }
+            return html;
+        }
+
+        function formatScore(val) {
+            const num = parseFloat(val);
+            return Number.isInteger(num) ? num.toFixed(0) : num.toString();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+        }
+
+        /* =========================================================
+         * RENDER GALLERY
+         * ========================================================= */
+        const galleryGrid = document.getElementById('gallery-grid');
+        const emptyState = document.getElementById('empty-state');
+        const entryCountEl = document.getElementById('entry-count');
+
+        function renderGallery() {
+            currentFiltered = activeFilter === 'all'
+                ? [...entries]
+                : entries.filter(item => item.category === activeFilter);
+
+            entryCountEl.textContent = `${currentFiltered.length} ${currentFiltered.length === 1 ? 'entry' : 'entries'}`;
+            galleryGrid.innerHTML = '';
+
+            if (currentFiltered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            currentFiltered.forEach((entry, index) => {
+                const card = document.createElement('article');
+                const spanClass = (entry.featured && activeFilter === 'all') ? 'lg:col-span-2' : '';
+                card.className = `glass-card liquid-glass ${spanClass} group rounded-3xl overflow-hidden flex flex-col cursor-pointer`;
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('role', 'button');
+
+                const hasRating = entry.rating !== null && entry.rating !== undefined && !isNaN(entry.rating);
+                const ratingBadge = hasRating
+                    ? `<span class="glass-badge inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                        <svg class="w-3 h-3 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14 6.16 20.2l1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"/></svg>
+                        ${formatScore(entry.rating)} / 5
+                       </span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="relative w-full ${entry.featured && activeFilter === 'all' ? 'aspect-[16/9] sm:aspect-[21/10]' : 'aspect-[4/3]'} overflow-hidden bg-black/25">
+                        <img src="${entry.image}" alt="${entry.title}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.src='https://placehold.co/800x600/18181b/a1a1aa?text=Photo'">
+                        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
+                            <span class="glass-badge px-2.5 py-1 rounded-full text-[11px] font-medium">${entry.category}</span>
+                            ${ratingBadge}
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 flex flex-col justify-between flex-1">
+                        <div>
+                            <h3 class="text-[16px] font-semibold leading-snug">${entry.title}</h3>
+                            <p class="text-xs mt-1.5 line-clamp-2 leading-relaxed" style="color: var(--ink-secondary);">${entry.notes || ''}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t flex items-center justify-between text-[11px]" style="border-color: var(--divider); color: var(--ink-muted);">
+                            <span class="truncate pr-2">${entry.location || 'Unknown location'}</span>
+                            <span class="shrink-0">${entry.date || ''}</span>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openLightbox(index));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openLightbox(index);
+                    }
+                });
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        // Bottom Dock Category Filters
+        document.querySelectorAll('.dock-tab[data-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.dock-tab[data-filter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.dataset.filter;
+                renderGallery();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        /* =========================================================
+         * LIGHTBOX (With Non-Overlapping Bottom Arrows & Live Rating)
+         * ========================================================= */
+        const lightbox = document.getElementById('lightbox');
+        const lbImg = document.getElementById('lb-img');
+        const lbCategory = document.getElementById('lb-category');
+        const lbTitle = document.getElementById('lb-title');
+        const lbLocation = document.getElementById('lb-location');
+        const lbDate = document.getElementById('lb-date');
+        const lbNotes = document.getElementById('lb-notes');
+        const lbCounter = document.getElementById('lb-counter');
+        const lbRatingEnabled = document.getElementById('lb-rating-enabled');
+        const lbRatingControls = document.getElementById('lb-rating-controls');
+        const lbNoRatingMsg = document.getElementById('lb-no-rating-msg');
+        const lbRatingSlider = document.getElementById('lb-rating-slider');
+        const lbStarsDisplay = document.getElementById('lb-stars-display');
+        const lbRatingText = document.getElementById('lb-rating-text');
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightbox();
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function syncLightboxRatingUI(entry) {
+            const hasRating = entry.rating !== null && entry.rating !== undefined && !isNaN(entry.rating);
+            lbRatingEnabled.checked = hasRating;
+            if (hasRating) {
+                lbRatingControls.classList.remove('hidden');
+                lbNoRatingMsg.classList.add('hidden');
+                lbRatingSlider.value = entry.rating;
+                lbStarsDisplay.innerHTML = renderStarsHTML(entry.rating, 18);
+                lbRatingText.textContent = `${formatScore(entry.rating)} / 5 stars`;
+            } else {
+                lbRatingControls.classList.add('hidden');
+                lbNoRatingMsg.classList.remove('hidden');
+            }
+        }
+
+        function updateLightbox() {
+            const entry = currentFiltered[currentLightboxIndex];
+            if (!entry) return;
+            lbImg.src = entry.image;
+            lbImg.alt = entry.title;
+            lbCategory.textContent = entry.category;
+            lbTitle.textContent = entry.title;
+            lbLocation.textContent = entry.location || 'Unknown location';
+            lbDate.textContent = entry.date || '';
+            lbNotes.textContent = entry.notes || '';
+            lbCounter.textContent = `${currentLightboxIndex + 1} / ${currentFiltered.length}`;
+            syncLightboxRatingUI(entry);
+        }
+
+        lbRatingEnabled.addEventListener('change', () => {
+            const entry = currentFiltered[currentLightboxIndex];
+            if (!entry) return;
+            entry.rating = lbRatingEnabled.checked ? parseFloat(lbRatingSlider.value) : null;
+            saveEntries();
+            syncLightboxRatingUI(entry);
+            renderGallery();
+        });
+
+        lbRatingSlider.addEventListener('input', () => {
+            const entry = currentFiltered[currentLightboxIndex];
+            if (!entry) return;
+            const val = parseFloat(lbRatingSlider.value);
+            entry.rating = val;
+            lbStarsDisplay.innerHTML = renderStarsHTML(val, 18);
+            lbRatingText.textContent = `${formatScore(val)} / 5 stars`;
+            saveEntries();
+            renderGallery();
+        });
+
+        document.getElementById('lb-close').addEventListener('click', closeLightbox);
+        document.getElementById('lb-prev').addEventListener('click', () => {
+            currentLightboxIndex = (currentLightboxIndex - 1 + currentFiltered.length) % currentFiltered.length;
+            updateLightbox();
+        });
+        document.getElementById('lb-next').addEventListener('click', () => {
+            currentLightboxIndex = (currentLightboxIndex + 1) % currentFiltered.length;
+            updateLightbox();
+        });
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') document.getElementById('lb-next').click();
+            if (e.key === 'ArrowLeft') document.getElementById('lb-prev').click();
+        });
+
+        /* =========================================================
+         * + ADD ENTRY MODAL & EXIF AUTO-IMPORT
+         * ========================================================= */
+        const addModal = document.getElementById('add-modal');
+        const dropZone = document.getElementById('drop-zone');
+        const photoInput = document.getElementById('photo-input');
+        const uploadPreview = document.getElementById('upload-preview');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const exifStatus = document.getElementById('exif-status');
+        const addRatingEnabled = document.getElementById('add-rating-enabled');
+        const addRatingControls = document.getElementById('add-rating-controls');
+        const addRatingSlider = document.getElementById('add-rating-slider');
+        const addStarsDisplay = document.getElementById('add-stars-display');
+        const addRatingText = document.getElementById('add-rating-text');
+
+        function updateAddSliderUI() {
+            const val = parseFloat(addRatingSlider.value);
+            addStarsDisplay.innerHTML = renderStarsHTML(val, 18);
+            addRatingText.textContent = `${formatScore(val)} / 5 stars`;
+        }
+        updateAddSliderUI();
+
+        addRatingEnabled.addEventListener('change', () => {
+            addRatingControls.classList.toggle('hidden', !addRatingEnabled.checked);
+        });
+        addRatingSlider.addEventListener('input', updateAddSliderUI);
+
+        document.getElementById('open-add-modal').addEventListener('click', () => {
+            addModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        function closeAddModal() {
+            addModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('close-add-modal').addEventListener('click', closeAddModal);
+        addModal.addEventListener('click', (e) => {
+            if (e.target === addModal) closeAddModal();
+        });
+
+        // Convert EXIF DMS array to decimal degrees
+        function dmsToDecimal(dms, ref) {
+            if (!dms || dms.length !== 3) return null;
+            const deg = Number(dms[0]) || 0;
+            const min = Number(dms[1]) || 0;
+            const sec = Number(dms[2]) || 0;
+            let dec = deg + min / 60 + sec / 3600;
+            if (ref === 'S' || ref === 'W') dec = -dec;
+            return dec;
+        }
+
+        function formatExifDate(raw) {
+            if (!raw) return '';
+            // EXIF format: "YYYY:MM:DD HH:MM:SS"
+            const parts = raw.split(' ');
+            if (parts.length !== 2) return raw;
+            const [y, m, d] = parts[0].split(':').map(Number);
+            const [hh, mm] = parts[1].split(':').map(Number);
+            const dt = new Date(y, m - 1, d, hh, mm);
+            if (isNaN(dt.getTime())) return raw;
+            return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+                ' · ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        }
+
+        async function handlePhotoFile(file) {
+            if (!file) return;
+            exifStatus.classList.remove('hidden');
+            exifStatus.textContent = 'Reading photo metadata…';
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageDataUrl = e.target.result;
+                uploadPreview.src = uploadedImageDataUrl;
+                uploadPreview.classList.remove('hidden');
+                uploadPlaceholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+
+            // Read EXIF via exif-js
+            if (typeof EXIF !== 'undefined') {
+                EXIF.getData(file, async function () {
+                    const found = [];
+                    const dateRaw = EXIF.getTag(this, 'DateTimeOriginal') || EXIF.getTag(this, 'DateTime');
+                    if (dateRaw) {
+                        document.getElementById('entry-date').value = formatExifDate(dateRaw);
+                        found.push('Date/Time');
+                    }
+
+                    const latDms = EXIF.getTag(this, 'GPSLatitude');
+                    const latRef = EXIF.getTag(this, 'GPSLatitudeRef');
+                    const lngDms = EXIF.getTag(this, 'GPSLongitude');
+                    const lngRef = EXIF.getTag(this, 'GPSLongitudeRef');
+
+                    if (latDms && lngDms) {
+                        const lat = dmsToDecimal(latDms, latRef);
+                        const lng = dmsToDecimal(lngDms, lngRef);
+                        if (lat !== null && lng !== null) {
+                            const fallback = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                            document.getElementById('entry-location').value = fallback;
+                            found.push('GPS');
+                            try {
+                                const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                                if (resp.ok) {
+                                    const data = await resp.json();
+                                    const a = data.address || {};
+                                    const place = [a.city || a.town || a.village || a.suburb, a.state || a.country].filter(Boolean).join(', ');
+                                    if (place) document.getElementById('entry-location').value = place;
+                                }
+                            } catch (err) {
+                                // Gracefully keep raw decimal coords
+                            }
+                        }
+                    }
+
+                    exifStatus.textContent = found.length > 0
+                        ? `Imported from photo EXIF: ${found.join(' & ')}.`
+                        : 'No EXIF date/GPS tags found in this file—you can fill them in below.';
+                });
+            }
+        }
+
+        dropZone.addEventListener('click', () => photoInput.click());
+        photoInput.addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            handlePhotoFile(e.dataTransfer.files[0]);
+        });
+
+        function buildEntryObject() {
+            return {
+                id: Date.now(),
+                category: document.getElementById('entry-category').value,
+                title: document.getElementById('entry-title').value.trim() || 'Untitled Entry',
+                location: document.getElementById('entry-location').value.trim() || 'Unknown location',
+                date: document.getElementById('entry-date').value.trim() || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                rating: addRatingEnabled.checked ? parseFloat(addRatingSlider.value) : null,
+                featured: false,
+                image: uploadedImageDataUrl || 'https://placehold.co/800x600/18181b/a1a1aa?text=Photo',
+                notes: document.getElementById('entry-notes').value.trim()
+            };
+        }
+
+        // Copy JSON button for pasting into GitHub Pages static file later
+        document.getElementById('copy-json-btn').addEventListener('click', () => {
+            const jsonText = JSON.stringify(buildEntryObject(), null, 4);
+            const ta = document.createElement('textarea');
+            ta.value = jsonText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Entry JSON copied to clipboard!');
+        });
+
+        // Save new entry to localStorage & gallery
+        document.getElementById('add-entry-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newEntry = buildEntryObject();
+            entries.unshift(newEntry);
+            saveEntries();
+            renderGallery();
+            e.target.reset();
+            uploadedImageDataUrl = '';
+            uploadPreview.classList.add('hidden');
+            uploadPlaceholder.classList.remove('hidden');
+            exifStatus.classList.add('hidden');
+            addRatingSlider.value = 4;
+            updateAddSliderUI();
+            closeAddModal();
+            showToast('Saved to Field Notes!');
+        });
+
+        // Initial Render
+        renderGallery();
+    </script>
+</body>
+</html>
