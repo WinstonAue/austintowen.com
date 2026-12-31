@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Field Notes — Liquid Glass Edition</title>
+    <title>Field Notes — austintowen.com</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- EXIF-js for reading photo Date/Time & GPS metadata -->
@@ -40,7 +40,6 @@
             --glass-bg-strong: rgba(255, 255, 255, 0.78);
             --glass-bg-hover: rgba(255, 255, 255, 0.74);
             --glass-border: rgba(255, 255, 255, 0.75);
-            --glass-outline: rgba(0, 0, 0, 0.08);
             --glass-shadow-top: rgba(255, 255, 255, 0.95);
             --glass-shadow-bottom: rgba(0, 0, 0, 0.05);
             --glass-drop: rgba(15, 23, 42, 0.12);
@@ -65,7 +64,6 @@
             --glass-bg-strong: rgba(20, 20, 26, 0.68);
             --glass-bg-hover: rgba(255, 255, 255, 0.1);
             --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-outline: rgba(255, 255, 255, 0.08);
             --glass-shadow-top: rgba(255, 255, 255, 0.28);
             --glass-shadow-bottom: rgba(255, 255, 255, 0.05);
             --glass-drop: rgba(0, 0, 0, 0.45);
@@ -304,29 +302,50 @@
         <div class="orb orb-4"></div>
     </div>
 
-    <!-- Minimal Top Header (Category tabs live in the bottom Liquid Glass dock) -->
+    <!-- Minimal Top Header -->
     <header class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-2">
         <div class="flex items-end justify-between gap-4">
             <div>
                 <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Field Notes</h1>
                 <p class="text-sm mt-1" style="color: var(--ink-secondary);">
-                    Photos, places, food &amp; events · Private archive
+                    Photos, places, food &amp; events · austintowen.com
                 </p>
             </div>
             <div class="text-xs font-mono shrink-0 pb-1" style="color: var(--ink-muted);">
-                <span id="entry-count">10 entries</span>
+                <span id="entry-count">0 entries</span>
             </div>
         </div>
     </header>
 
-    <!-- Main Bento Grid (Extra bottom padding so floating dock never covers content) -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-32">
+    <!-- Main Bento Grid (Extra bottom padding for floating dock) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-32 flex flex-col">
         <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             <!-- Cards rendered by JS -->
         </div>
 
-        <div id="empty-state" class="hidden py-24 text-center">
-            <p class="text-sm" style="color: var(--ink-secondary);">No entries in this category yet. Tap <strong>+ Add</strong> below to log one.</p>
+        <!-- Minimal Liquid Glass Empty State -->
+        <div id="empty-state" class="flex-1 flex items-center justify-center py-16 sm:py-24">
+            <div class="liquid-glass rounded-3xl p-8 sm:p-10 max-w-md w-full text-center space-y-4">
+                <div class="w-12 h-12 rounded-2xl glass-badge mx-auto flex items-center justify-center">
+                    <svg class="w-5 h-5" style="color: var(--ink-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                    </svg>
+                </div>
+                <div class="space-y-1.5">
+                    <h2 id="empty-title" class="text-lg font-semibold">No entries yet</h2>
+                    <p id="empty-subtitle" class="text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                        Drop in photos, places, food, or events when you're ready.
+                    </p>
+                </div>
+                <div class="pt-2">
+                    <button id="empty-add-btn" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition-colors cursor-pointer inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span>Add Entry</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -443,7 +462,7 @@
                 </button>
 
                 <div class="flex flex-col items-center">
-                    <span id="lb-counter" class="text-xs font-mono font-medium">1 / 10</span>
+                    <span id="lb-counter" class="text-xs font-mono font-medium">0 / 0</span>
                     <span class="text-[10px] hidden sm:inline" style="color: var(--ink-muted);">Arrow keys ← → · Esc to close</span>
                 </div>
 
@@ -535,7 +554,7 @@
                     <div id="add-rating-controls" class="space-y-2">
                         <div class="flex items-center justify-between">
                             <div id="add-stars-display" class="flex items-center gap-0.5"></div>
-                            <span id="add-rating-text" class="text-xs font-semibold font-mono">4.00 / 5 stars</span>
+                            <span id="add-rating-text" class="text-xs font-semibold font-mono">4 / 5 stars</span>
                         </div>
                         <input id="add-rating-slider" type="range" min="0" max="5" step="0.25" value="4" class="star-slider">
                     </div>
@@ -550,11 +569,20 @@
                 <!-- Actions -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <button type="button" id="copy-json-btn" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-medium cursor-pointer">
-                        Copy JSON for GitHub
+                        Export Entry JSON
                     </button>
                     <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition-colors cursor-pointer">
                         Save to Gallery
                     </button>
+                </div>
+
+                <!-- Export JSON Snippet Box (Shown after saving) -->
+                <div id="export-json-panel" class="hidden rounded-2xl p-4 border space-y-2" style="background: var(--input-bg); border-color: var(--divider);">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium" style="color: var(--ink-secondary);">Paste into <code>ENTRIES</code> in <code>index.html</code> &amp; push to GitHub</span>
+                        <button type="button" id="copy-exported-snippet" class="glass-badge px-3 py-1 rounded-full text-[11px] font-medium cursor-pointer">Copy</button>
+                    </div>
+                    <pre id="export-json-code" class="text-[11px] font-mono overflow-x-auto max-h-40 p-2 rounded-xl bg-black/20" style="color: var(--ink-primary);"></pre>
                 </div>
             </form>
         </div>
@@ -565,141 +593,32 @@
 
     <script>
         /* =========================================================
-         * DEFAULT SAMPLE ENTRIES (Photos, Places, Food, Events)
+         * ENTRIES ARRAY — Starts completely empty.
+         * Paste exported JSON objects inside [ ... ] and push to GitHub
+         * so everyone visiting austintowen.com can see them.
          * ========================================================= */
-        const DEFAULT_ENTRIES = [
-            {
-                id: 1,
-                category: 'Photos',
-                title: 'Blue Hour Over Highway 1',
-                location: 'Big Sur, CA',
-                date: 'Oct 14, 2026 · 6:42 PM',
-                rating: 4.75,
-                featured: true,
-                image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=85',
-                notes: 'Pulled off at a gravel turnout twenty minutes past sunset. Fog stayed tucked low in the valley while cold blue light held over the ridge.'
-            },
-            {
-                id: 2,
-                category: 'Events',
-                title: 'Midnight Indie Concert',
-                location: 'White Oak Music Hall, Houston',
-                date: 'Nov 08, 2026 · 10:15 PM',
-                rating: 5.0,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1000&q=85',
-                notes: 'Packed lawn show under string lights. Encore lasted twenty minutes and the whole crowd sang every word back.'
-            },
-            {
-                id: 3,
-                category: 'Food',
-                title: 'Spicy Miso Ramen',
-                location: 'Shibuya, Tokyo',
-                date: 'Sep 28, 2026 · 8:20 PM',
-                rating: 4.75,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85',
-                notes: 'Eight-seat counter tucked down a narrow alley. Rich broth with chili oil heat, springy noodles, and a jammy egg.'
-            },
-            {
-                id: 4,
-                category: 'Events',
-                title: 'Christmas Lights & Patio Party',
-                location: 'League City, TX',
-                date: 'Dec 21, 2026 · 7:30 PM',
-                rating: 4.5,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1000&q=85',
-                notes: 'Ugly sweaters, spiced cider, and a backyard firepit that stayed warm until midnight.'
-            },
-            {
-                id: 5,
-                category: 'Places',
-                title: 'Coastal Trail Turnout',
-                location: 'Amalfi, Italy',
-                date: 'Aug 11, 2026 · 7:05 AM',
-                rating: 4.25,
-                featured: true,
-                image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1400&q=85',
-                notes: 'Empty stretch of asphalt early in the morning before the tour buses arrived. Worth every early alarm.'
-            },
-            {
-                id: 6,
-                category: 'Events',
-                title: 'Morning Half-Marathon Finish',
-                location: 'Austin, TX',
-                date: 'Oct 25, 2026 · 9:12 AM',
-                rating: 4.0,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1000&q=85',
-                notes: 'Brutal hill at mile 10, chilly drizzle at the start line, and the best breakfast taco of the year right after crossing.'
-            },
-            {
-                id: 7,
-                category: 'Food',
-                title: 'Cast-Iron Sourdough Margherita',
-                location: 'Home Kitchen',
-                date: 'Nov 02, 2026 · 6:50 PM',
-                rating: 4.5,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=85',
-                notes: 'Third attempt with a 72-hour cold ferment. Finally nailed the blistered crust using a screaming hot skillet.'
-            },
-            {
-                id: 8,
-                category: 'Places',
-                title: 'Morning Pour-Over at Kissa',
-                location: 'Kyoto, Japan',
-                date: 'Sep 24, 2026 · 9:40 AM',
-                rating: 4.75,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85',
-                notes: 'Dark timber walls, vinyl jazz playing softly, and sunlit dust floating above the wooden counter.'
-            },
-            {
-                id: 9,
-                category: 'Photos',
-                title: 'Rainy Window & Espresso',
-                location: 'Seattle, WA',
-                date: 'Nov 19, 2026 · 3:18 PM',
-                rating: null,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=85',
-                notes: 'Cold drizzle outside, warm cup inside. Shot right by the front window waiting out the afternoon storm.'
-            },
-            {
-                id: 10,
-                category: 'Food',
-                title: 'Sunday Morning Shakshuka',
-                location: 'Austin, TX',
-                date: 'Dec 06, 2026 · 10:05 AM',
-                rating: 4.25,
-                featured: false,
-                image: 'https://images.unsplash.com/photo-1590412200988-a436970781fa?auto=format&fit=crop&w=1000&q=85',
-                notes: 'Smoked paprika, roasted red peppers, crumbled feta, and plenty of crusty bread for dipping.'
-            }
-        ];
+        const ENTRIES = [];
 
-        const STORAGE_KEY = 'field_notes_glass_entries_v1';
+        const STORAGE_KEY = 'field_notes_entries_v2';
         const THEME_KEY = 'field_notes_glass_theme';
 
-        // Load saved user entries from localStorage (merged on top of defaults)
+        // Load saved user entries from localStorage (merged on top of ENTRIES)
         function loadEntries() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                    if (Array.isArray(parsed)) return [...parsed, ...ENTRIES];
                 }
             } catch (e) {}
-            return [...DEFAULT_ENTRIES];
+            return [...ENTRIES];
         }
 
         function saveEntries() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
             } catch (e) {
-                showToast('Storage full—image still shown in this session.');
+                showToast('Storage full—entry still shown in this session.');
             }
         }
 
@@ -764,12 +683,22 @@
             return Number.isInteger(num) ? num.toFixed(0) : num.toString();
         }
 
+        function copyTextToClipboard(text, message) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(message || 'Copied to clipboard!');
+        }
+
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.style.opacity = '1';
             clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+            window.__toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2600);
         }
 
         /* =========================================================
@@ -777,6 +706,8 @@
          * ========================================================= */
         const galleryGrid = document.getElementById('gallery-grid');
         const emptyState = document.getElementById('empty-state');
+        const emptyTitle = document.getElementById('empty-title');
+        const emptySubtitle = document.getElementById('empty-subtitle');
         const entryCountEl = document.getElementById('entry-count');
 
         function renderGallery() {
@@ -788,9 +719,19 @@
             galleryGrid.innerHTML = '';
 
             if (currentFiltered.length === 0) {
+                galleryGrid.classList.add('hidden');
                 emptyState.classList.remove('hidden');
+                if (activeFilter === 'all') {
+                    emptyTitle.textContent = 'No entries yet';
+                    emptySubtitle.textContent = "Drop in photos, places, food, or events when you're ready.";
+                } else {
+                    emptyTitle.textContent = `No ${activeFilter.toLowerCase()} yet`;
+                    emptySubtitle.textContent = `Add your first entry under ${activeFilter} when you're ready.`;
+                }
                 return;
             }
+
+            galleryGrid.classList.remove('hidden');
             emptyState.classList.add('hidden');
 
             currentFiltered.forEach((entry, index) => {
@@ -808,9 +749,13 @@
                        </span>`
                     : '';
 
+                const imageHTML = entry.image
+                    ? `<img src="${entry.image}" alt="${entry.title}" loading="lazy" class="card-img w-full h-full object-cover">`
+                    : `<div class="w-full h-full flex items-center justify-center text-xs" style="color: var(--ink-muted);">No image</div>`;
+
                 card.innerHTML = `
                     <div class="relative w-full ${entry.featured && activeFilter === 'all' ? 'aspect-[16/9] sm:aspect-[21/10]' : 'aspect-[4/3]'} overflow-hidden bg-black/25">
-                        <img src="${entry.image}" alt="${entry.title}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.src='https://placehold.co/800x600/18181b/a1a1aa?text=Photo'">
+                        ${imageHTML}
                         <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
                             <span class="glass-badge px-2.5 py-1 rounded-full text-[11px] font-medium">${entry.category}</span>
                             ${ratingBadge}
@@ -851,7 +796,7 @@
         });
 
         /* =========================================================
-         * LIGHTBOX (With Non-Overlapping Bottom Arrows & Live Rating)
+         * LIGHTBOX (Non-Overlapping Bottom Arrows & Live Rating)
          * ========================================================= */
         const lightbox = document.getElementById('lightbox');
         const lbImg = document.getElementById('lb-img');
@@ -898,7 +843,7 @@
         function updateLightbox() {
             const entry = currentFiltered[currentLightboxIndex];
             if (!entry) return;
-            lbImg.src = entry.image;
+            lbImg.src = entry.image || '';
             lbImg.alt = entry.title;
             lbCategory.textContent = entry.category;
             lbTitle.textContent = entry.title;
@@ -931,10 +876,12 @@
 
         document.getElementById('lb-close').addEventListener('click', closeLightbox);
         document.getElementById('lb-prev').addEventListener('click', () => {
+            if (!currentFiltered.length) return;
             currentLightboxIndex = (currentLightboxIndex - 1 + currentFiltered.length) % currentFiltered.length;
             updateLightbox();
         });
         document.getElementById('lb-next').addEventListener('click', () => {
+            if (!currentFiltered.length) return;
             currentLightboxIndex = (currentLightboxIndex + 1) % currentFiltered.length;
             updateLightbox();
         });
@@ -962,6 +909,8 @@
         const addRatingSlider = document.getElementById('add-rating-slider');
         const addStarsDisplay = document.getElementById('add-stars-display');
         const addRatingText = document.getElementById('add-rating-text');
+        const exportJsonPanel = document.getElementById('export-json-panel');
+        const exportJsonCode = document.getElementById('export-json-code');
 
         function updateAddSliderUI() {
             const val = parseFloat(addRatingSlider.value);
@@ -975,14 +924,17 @@
         });
         addRatingSlider.addEventListener('input', updateAddSliderUI);
 
-        document.getElementById('open-add-modal').addEventListener('click', () => {
+        function openAddModal() {
             addModal.classList.add('active');
             document.body.style.overflow = 'hidden';
-        });
+        }
         function closeAddModal() {
             addModal.classList.remove('active');
             document.body.style.overflow = '';
         }
+
+        document.getElementById('open-add-modal').addEventListener('click', openAddModal);
+        document.getElementById('empty-add-btn').addEventListener('click', openAddModal);
         document.getElementById('close-add-modal').addEventListener('click', closeAddModal);
         addModal.addEventListener('click', (e) => {
             if (e.target === addModal) closeAddModal();
@@ -1001,7 +953,6 @@
 
         function formatExifDate(raw) {
             if (!raw) return '';
-            // EXIF format: "YYYY:MM:DD HH:MM:SS"
             const parts = raw.split(' ');
             if (parts.length !== 2) return raw;
             const [y, m, d] = parts[0].split(':').map(Number);
@@ -1017,7 +968,6 @@
             exifStatus.classList.remove('hidden');
             exifStatus.textContent = 'Reading photo metadata…';
 
-            // Show preview
             const reader = new FileReader();
             reader.onload = (e) => {
                 uploadedImageDataUrl = e.target.result;
@@ -1027,7 +977,6 @@
             };
             reader.readAsDataURL(file);
 
-            // Read EXIF via exif-js
             if (typeof EXIF !== 'undefined') {
                 EXIF.getData(file, async function () {
                     const found = [];
@@ -1058,7 +1007,7 @@
                                     if (place) document.getElementById('entry-location').value = place;
                                 }
                             } catch (err) {
-                                // Gracefully keep raw decimal coords
+                                // Keep raw decimal coordinates if offline
                             }
                         }
                     }
@@ -1087,30 +1036,33 @@
                 date: document.getElementById('entry-date').value.trim() || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
                 rating: addRatingEnabled.checked ? parseFloat(addRatingSlider.value) : null,
                 featured: false,
-                image: uploadedImageDataUrl || 'https://placehold.co/800x600/18181b/a1a1aa?text=Photo',
+                image: uploadedImageDataUrl || '',
                 notes: document.getElementById('entry-notes').value.trim()
             };
         }
 
-        // Copy JSON button for pasting into GitHub Pages static file later
         document.getElementById('copy-json-btn').addEventListener('click', () => {
             const jsonText = JSON.stringify(buildEntryObject(), null, 4);
-            const ta = document.createElement('textarea');
-            ta.value = jsonText;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Entry JSON copied to clipboard!');
+            exportJsonCode.textContent = jsonText;
+            exportJsonPanel.classList.remove('hidden');
+            copyTextToClipboard(jsonText, 'Entry JSON copied to clipboard!');
         });
 
-        // Save new entry to localStorage & gallery
+        document.getElementById('copy-exported-snippet').addEventListener('click', () => {
+            copyTextToClipboard(exportJsonCode.textContent, 'Copied JSON snippet!');
+        });
+
         document.getElementById('add-entry-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const newEntry = buildEntryObject();
             entries.unshift(newEntry);
             saveEntries();
             renderGallery();
+
+            const jsonText = JSON.stringify(newEntry, null, 4);
+            exportJsonCode.textContent = jsonText;
+            exportJsonPanel.classList.remove('hidden');
+
             e.target.reset();
             uploadedImageDataUrl = '';
             uploadPreview.classList.add('hidden');
@@ -1118,8 +1070,7 @@
             exifStatus.classList.add('hidden');
             addRatingSlider.value = 4;
             updateAddSliderUI();
-            closeAddModal();
-            showToast('Saved to Field Notes!');
+            showToast('Saved! Copy the JSON snippet below for GitHub.');
         });
 
         // Initial Render
